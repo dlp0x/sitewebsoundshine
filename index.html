@@ -141,8 +141,10 @@
 
 <audio id="radio-audio" preload="none"><source src="https://listen.soundshineradio.com/stream" type="audio/mpeg"></audio>
 <section class="radio-player" aria-label="Lecteur soundSHINE Radio">
-  <img class="radio-player__cover" src="/assets/default.png" alt="Pochette de l'émission en cours">
-  <div class="radio-player__track" aria-live="polite"><span class="radio-player__artist">soundSHINE Radio</span><span class="radio-player__title">On met d'la vie!</span></div>
+  <div class="radio-player__info">
+    <img class="radio-player__cover" src="/assets/default.png" alt="Pochette de l'émission en cours">
+    <div class="radio-player__track" aria-live="polite"><span class="radio-player__artist">soundSHINE Radio</span><span class="radio-player__title">On met d'la vie!</span></div>
+  </div>
   <button class="radio-player__play" id="player-play" type="button" aria-label="Écouter soundSHINE Radio" aria-pressed="false"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
   <div class="radio-player__volume-wrap">
     <button class="radio-player__mute" id="player-mute" type="button" aria-label="Couper le son" aria-pressed="false"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></button>
