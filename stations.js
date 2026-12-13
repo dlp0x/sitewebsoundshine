@@ -9,7 +9,7 @@
  * Le endpoint Icecast est commun à toutes les stations.
  */
 window.RADIO_CONFIG = {
-  metadataUrl: "https://listen.soundshineradio.com/status-json.xsl",
+  metadataUrl: "http://listen.soundshineradio.com:8439/status-json.xsl",
   metadataRefreshMs: 15000,
   defaultStation: "main",
 
