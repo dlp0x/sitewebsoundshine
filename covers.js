@@ -1,44 +1,65 @@
 /*
- * Recherche des pochettes avec Last.fm.
+ * Recherche des pochettes avec MusicBrainz et Cover Art Archive.
  *
- * La recherche est déclenchée uniquement lorsqu'Icecast annonce
- * une nouvelle piste. La clé utilisée ici est une clé API publique.
+ * Icecast fournit l'artiste et le titre. MusicBrainz sert à identifier
+ * l'enregistrement, puis Cover Art Archive fournit la pochette.
+ * La recherche est faite uniquement lors d'un changement de piste.
  */
 (() => {
-  const config = window.RADIO_CONFIG;
   const coverElement = document.querySelector(".radio-player__cover");
   const defaultCover = "assets/default.png";
   const cache = new Map();
   let currentTrackKey = "";
   let requestId = 0;
+  let lastMusicBrainzRequest = 0;
 
-  if (!coverElement || !config?.lastFmApiKey) return;
+  if (!coverElement) return;
 
-  async function findCover(artist, title) {
+  function wait(ms) {
+    return new Promise(resolve => window.setTimeout(resolve, ms));
+  }
+
+  async function searchRecording(artist, title) {
+    // MusicBrainz demande de ne pas dépasser une requête par seconde.
+    const elapsed = Date.now() - lastMusicBrainzRequest;
+    if (elapsed < 1100) await wait(1100 - elapsed);
+    lastMusicBrainzRequest = Date.now();
+
+    const query = `recording:"${title}" AND artist:"${artist}"`;
     const params = new URLSearchParams({
-      method: "track.getInfo",
-      artist,
-      track: title,
-      api_key: config.lastFmApiKey,
-      format: "json",
-      autocorrect: "1"
+      query,
+      fmt: "json",
+      limit: "5"
     });
 
-    const response = await fetch(`https://ws.audioscrobbler.com/2.0/?${params}`);
+    const response = await fetch(
+      `https://musicbrainz.org/ws/2/recording/?${params}`,
+      { headers: { Accept: "application/json" } }
+    );
+
     if (!response.ok) {
-      throw new Error(`Last.fm a répondu HTTP ${response.status}`);
+      throw new Error(`MusicBrainz a répondu HTTP ${response.status}`);
     }
 
     const data = await response.json();
-    if (data.error) {
-      throw new Error(data.message || "Erreur Last.fm");
+    const recordings = data.recordings || [];
+    if (!recordings.length) return "";
+
+    // Les résultats sont classés par pertinence par MusicBrainz.
+    const recording = recordings[0];
+    const releases = recording.releases || [];
+    if (!releases.length) return "";
+
+    // On privilégie une sortie officielle lorsqu'elle est disponible.
+    const release = releases.find(item => item.status === "Official") || releases[0];
+    const releaseGroupId = release["release-group"]?.id;
+
+    if (releaseGroupId) {
+      return `https://coverartarchive.org/release-group/${releaseGroupId}/front-250`;
     }
 
-    const images = data.track?.album?.image || [];
-    const preferredSizes = ["mega", "extralarge", "large", "medium"];
-    for (const size of preferredSizes) {
-      const image = images.find(item => item.size === size && item["#text"]);
-      if (image) return image["#text"];
+    if (release.id) {
+      return `https://coverartarchive.org/release/${release.id}/front-250`;
     }
 
     return "";
@@ -57,13 +78,13 @@
     }
 
     try {
-      const coverUrl = await findCover(artist, title);
+      const coverUrl = await searchRecording(artist, title);
       if (thisRequest !== requestId) return;
 
       cache.set(trackKey, coverUrl);
       coverElement.src = coverUrl || defaultCover;
     } catch (error) {
-      console.warn("Recherche de pochette Last.fm impossible :", error);
+      console.warn("Recherche de pochette MusicBrainz impossible :", error);
       if (thisRequest === requestId) coverElement.src = defaultCover;
     }
   });
