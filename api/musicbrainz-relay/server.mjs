@@ -68,16 +68,23 @@ async function fetchJson(url) {
 }
 
 async function findArchiveFront(endpoint, mbid) {
-  const data = await fetchJson(
-    `https://coverartarchive.org/${endpoint}/${encodeURIComponent(mbid)}`
-  );
-  const front = data?.images?.find(image => image.front);
-  if (!front) return "";
+  const imageUrl =
+    `https://coverartarchive.org/${endpoint}/${encodeURIComponent(mbid)}/front-500`;
 
-  return front.thumbnails?.["500"] ||
-    front.thumbnails?.["1200"] ||
-    front.image ||
-    "";
+  // HEAD vérifie qu'une pochette existe sans télécharger le JSON ni l'image.
+  // Le navigateur suivra ensuite la redirection vers le fichier image.
+  const response = await fetch(imageUrl, {
+    method: "HEAD",
+    headers: { "User-Agent": USER_AGENT },
+    signal: AbortSignal.timeout(12000)
+  });
+
+  if (response.status === 404) return "";
+  if (!response.ok) {
+    throw new Error(`Cover Art Archive HTTP ${response.status}`);
+  }
+
+  return imageUrl;
 }
 
 async function findReleaseGroupCover(releaseGroupId) {
