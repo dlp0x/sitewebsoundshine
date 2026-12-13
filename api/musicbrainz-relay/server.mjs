@@ -67,17 +67,25 @@ async function fetchJson(url) {
   return response.json();
 }
 
-async function findReleaseCover(releaseId) {
+async function findArchiveFront(endpoint, mbid) {
   const data = await fetchJson(
-    `https://coverartarchive.org/release/${encodeURIComponent(releaseId)}`
+    `https://coverartarchive.org/${endpoint}/${encodeURIComponent(mbid)}`
   );
   const front = data?.images?.find(image => image.front);
   if (!front) return "";
 
   return front.thumbnails?.["500"] ||
-    front.thumbnails?.large ||
+    front.thumbnails?.["1200"] ||
     front.image ||
     "";
+}
+
+async function findReleaseGroupCover(releaseGroupId) {
+  return findArchiveFront("release-group", releaseGroupId);
+}
+
+async function findReleaseCover(releaseId) {
+  return findArchiveFront("release", releaseId);
 }
 
 async function findCover(artist, title) {
@@ -86,15 +94,23 @@ async function findCover(artist, title) {
     query,
     fmt: "json",
     limit: "5",
-    inc: "releases"
+    inc: "releases+release-groups"
   });
 
   const data = await withMusicBrainzRateLimit(() =>
     fetchJson(`https://musicbrainz.org/ws/2/recording/?${params}`)
   );
 
-  const recordings = data?.recordings || [];
-  for (const recording of recordings) {
+  for (const recording of data?.recordings || []) {
+    // Le Release Group représente l'œuvre, indépendamment de l'édition.
+    // On le privilégie pour obtenir une pochette commune aux différentes éditions.
+    for (const group of recording["release-groups"] || []) {
+      if (!group.id) continue;
+      const cover = await findReleaseGroupCover(group.id);
+      if (cover) return cover;
+    }
+
+    // Repli sur les éditions individuelles si le groupe n'a pas de pochette.
     const releases = recording.releases || [];
     const ordered = [
       ...releases.filter(release => release.status === "Official"),
