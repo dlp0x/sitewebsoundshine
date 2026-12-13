@@ -11,7 +11,6 @@
 window.RADIO_CONFIG = {
   metadataUrl: "http://listen.soundshineradio.com:8439/status-json.xsl",
   metadataRefreshMs: 15000,
-  lastFmApiKey: "YOUR_LASTFM_API_KEY",
   defaultStation: "main",
 
   stations: {
