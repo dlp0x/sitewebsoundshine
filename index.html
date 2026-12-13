@@ -40,7 +40,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.css" integrity="sha512-x9WwyMYBnlXMNQ6kQ/Lyzu1NqIhLQKL5Oq6xByfXuRj7s9CskyCbLv/1IjqzJmXwFXWr0ov6jBV7Qbc0hh9nHg==" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel='stylesheet' href='/player.css'>
+  <link rel='stylesheet' href='player.css'>
   <style>
     @keyframes gradientBackground {
       0% { background-position: 0% 50%; }
@@ -94,6 +94,7 @@
       font-size: 0.9rem;
       opacity: 0.7;
       text-align: left;
+      padding:0px 20px 0 20px;
     }
 
     .footer-socials {
@@ -106,7 +107,7 @@
     }
 
     .footer-socials i {
-      font-size: 2.4rem;
+      font-size: 1.5rem;
       color: #121212;
     }
 
@@ -136,13 +137,13 @@
 </head>
 <body class="custom-gradient">
   <div>
-    <img src="/assets/logo.png" width="75%" height="auto" alt="Logo soundSHINE Radio">
+    <img src="assets/logo.png" width="75%" height="auto" alt="Logo soundSHINE Radio">
     <p></p>
 
 <audio id="radio-audio" preload="none"><source src="https://listen.soundshineradio.com/stream" type="audio/mpeg"></audio>
 <section class="radio-player" aria-label="Lecteur soundSHINE Radio">
   <div class="radio-player__info">
-    <img class="radio-player__cover" src="/assets/default.png" alt="Pochette de l'émission en cours">
+    <img class="radio-player__cover" src="assets/default.png" alt="Pochette de l'émission en cours">
     <div class="radio-player__track" aria-live="polite"><span class="radio-player__artist">soundSHINE Radio</span><span class="radio-player__title">On met d'la vie!</span></div>
   </div>
   <button class="radio-player__play" id="player-play" type="button" aria-label="Écouter soundSHINE Radio" aria-pressed="false"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
@@ -166,7 +167,7 @@
   </footer>
 
 
-  <script src='/player.js' defer></script>
+  <script src='player.js' defer></script>
   
 
 
